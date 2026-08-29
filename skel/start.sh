@@ -115,6 +115,30 @@ if ! kill -0 "$NGINX_PID" >/dev/null 2>&1; then
     exit 1
 fi
 
+start_cloudflared() {
+  local token="${CLOUDFLARE_TUNNEL_TOKEN:-}"
+  if [ -z "$token" ] && [ -f /home/container/.cloudflared-token ]; then
+    token="$(tr -d '\r\n' < /home/container/.cloudflared-token)"
+  fi
+  if [ -z "$token" ]; then
+    return 0
+  fi
+  local bin="/home/container/bin/cloudflared"
+  if [ ! -x "$bin" ]; then
+    echo "Downloading cloudflared into the container..."
+    curl -fsSL -o "$bin" "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64" || {
+      echo "ERROR: could not download cloudflared"
+      return 0
+    }
+    chmod +x "$bin"
+  fi
+  echo "Starting Cloudflare Tunnel (HTTPS for your domains, nothing on the host)..."
+  "$bin" tunnel --no-autoupdate run --token "$token" &
+  PIDS+=($!)
+}
+
+start_cloudflared
+
 echo "NestCP web stack is ready on port ${SERVER_PORT}"
 
 reload_stack() {
