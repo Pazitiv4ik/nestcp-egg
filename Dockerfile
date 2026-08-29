@@ -34,7 +34,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY skel /opt/nestcp/skel
 COPY entrypoint.sh /entrypoint.sh
 COPY fetch.sh /opt/nestcp/fetch.sh
-RUN chmod 755 /entrypoint.sh /opt/nestcp/fetch.sh /opt/nestcp/skel/start.sh \
+RUN sed -i 's/\r$//' /entrypoint.sh /opt/nestcp/fetch.sh /opt/nestcp/skel/start.sh \
+        /opt/nestcp/skel/bin/render-nginx.php /opt/nestcp/skel/nginx/nginx.conf \
+    && chmod 755 /entrypoint.sh /opt/nestcp/fetch.sh /opt/nestcp/skel/start.sh \
     && chmod -R a+rX /opt/nestcp /entrypoint.sh
 
 WORKDIR /home/container

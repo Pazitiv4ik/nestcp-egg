@@ -1,7 +1,7 @@
 #!/bin/bash
-set -uo pipefail
-
-cd /home/container
+echo "NestCP start.sh: starting"
+set +e
+cd /home/container || exit 1
 
 export SERVER_PORT="${SERVER_PORT:-8080}"
 export PHP_VERSION="${PHP_VERSION:-8.3}"

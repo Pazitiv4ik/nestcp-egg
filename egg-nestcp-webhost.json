@@ -10,8 +10,7 @@
     "description": "Nginx + PHP 8.1–8.4 + Composer + Node. Files are downloaded from GIT_REPO on install. Docker image: ghcr.io/pazitiv4ik/nestcp-webhost:latest",
     "features": null,
     "docker_images": {
-        "GHCR": "ghcr.io/pazitiv4ik/nestcp-webhost:latest",
-        "Local build": "nestcp/webhost:latest"
+        "NestCP GHCR": "ghcr.io/pazitiv4ik/nestcp-webhost:latest"
     },
     "file_denylist": [],
     "startup": "bash /home/container/start.sh",

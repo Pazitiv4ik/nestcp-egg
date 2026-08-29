@@ -1,8 +1,9 @@
 #!/bin/bash
-# Pterodactyl image entrypoint. Root filesystem is read-only; only /home/container is writable.
-set -euo pipefail
-
-cd /home/container || exit 1
+echo "NestCP entrypoint: boot"
+cd /home/container || {
+    echo "ERROR: cannot cd /home/container"
+    exit 1
+}
 
 export TZ="${TZ:-UTC}"
 export HOME="/home/container"
@@ -10,37 +11,30 @@ export SERVER_PORT="${SERVER_PORT:-8080}"
 export PHP_VERSION="${PHP_VERSION:-8.3}"
 export PATH="/usr/local/bin:/usr/bin:${PATH}"
 
-mkdir -p www/default/public_html nginx/conf.d php-fpm logs run tmp/jobs tmp/client_body tmp/proxy tmp/fastcgi tmp/uwsgi tmp/scgi bin ssl .composer .npm
+mkdir -p www/default/public_html nginx/conf.d php-fpm logs run \
+    tmp/jobs tmp/client_body tmp/proxy tmp/fastcgi tmp/uwsgi tmp/scgi \
+    bin ssl .composer .npm
 
-fetch_ok=0
-if [ -n "${GIT_REPO:-}" ] && [ -x /opt/nestcp/fetch.sh ]; then
-    if [ ! -f /home/container/start.sh ] || [ "${AUTO_UPDATE:-0}" = "1" ]; then
-        echo "Installing NestCP files from GitHub..."
-        if bash /opt/nestcp/fetch.sh /home/container; then
-            fetch_ok=1
-        else
-            echo "GitHub fetch failed."
-        fi
+if [ ! -f /home/container/start.sh ]; then
+    echo "NestCP: start.sh missing, seeding from image..."
+    if [ -d /opt/nestcp/skel ]; then
+        cp -a /opt/nestcp/skel/. /home/container/ || true
     fi
 fi
 
-if [ ! -f /home/container/start.sh ]; then
-    echo "Seeding NestCP web stack from Docker image..."
-    cp -a /opt/nestcp/skel/. /home/container/
-    fetch_ok=1
+if [ ! -f /home/container/start.sh ] && [ -n "${GIT_REPO:-}" ] && [ -f /opt/nestcp/fetch.sh ]; then
+    echo "NestCP: fetching files from GitHub ${GIT_REPO}..."
+    bash /opt/nestcp/fetch.sh /home/container || echo "NestCP: GitHub fetch failed"
 fi
 
-chmod +x /home/container/start.sh 2>/dev/null || true
-chmod +x /home/container/bin/*.php 2>/dev/null || true
-
 if [ ! -f /home/container/start.sh ]; then
-    echo "ERROR: start.sh is missing. Set GIT_REPO or rebuild nestcp-webhost image."
+    echo "ERROR: start.sh still missing. Use image ghcr.io/pazitiv4ik/nestcp-webhost:latest"
+    ls -la /home/container /opt/nestcp/skel 2>/dev/null || true
     exit 1
 fi
 
-START="${STARTUP:-bash /home/container/start.sh}"
-PARSED="$(echo "${START}" | sed -e 's/{{/${/g' -e 's/}}/}/g' | eval echo "$(cat -)")"
-printf "\033[1m\033[33mcontainer@pterodactyl~\033[0m %s\n" "${PARSED}"
+sed -i 's/\r$//' /home/container/start.sh 2>/dev/null || true
+chmod +x /home/container/start.sh 2>/dev/null || true
 
-# shellcheck disable=SC2086
-exec env ${PARSED}
+echo "NestCP: exec start.sh"
+exec /bin/bash /home/container/start.sh
