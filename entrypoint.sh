@@ -36,5 +36,6 @@ fi
 sed -i 's/\r$//' /home/container/start.sh 2>/dev/null || true
 chmod +x /home/container/start.sh 2>/dev/null || true
 
-echo "NestCP: exec start.sh"
-exec /bin/bash /home/container/start.sh
+echo "NestCP: exec start.sh (cwd=$(pwd))"
+# Pterodactyl working directory is /home/container, so `bash start.sh` is enough.
+exec /bin/bash ./start.sh

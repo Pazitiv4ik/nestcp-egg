@@ -13,7 +13,7 @@
         "NestCP GHCR": "ghcr.io/pazitiv4ik/nestcp-webhost:latest"
     },
     "file_denylist": [],
-    "startup": "bash /home/container/start.sh",
+    "startup": "bash start.sh",
     "config": {
         "files": "{}",
         "startup": "{\n    \"done\": \"NestCP web stack is ready\"\n}",
